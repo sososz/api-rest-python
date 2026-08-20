@@ -3,7 +3,7 @@ import requests
 
 
 def send_whatsapp_message(telephone, message):
-    n8n_webhook_url = os.getenv("N8N_WEBHOOK_URL")
+    n8n_webhook_url = os.getenv("N8N_WEBHOOK_URL", "").strip()
 
     payload = {
         "telephone": telephone,
@@ -18,16 +18,31 @@ def send_whatsapp_message(telephone, message):
             "payload": payload
         }
 
-    response = requests.get(
-        n8n_webhook_url,
-        params=payload,
-        timeout=15
-    )
+    try:
+        response = requests.post(
+            n8n_webhook_url,
+            json=payload,
+            timeout=15
+        )
 
-    response.raise_for_status()
+        response.raise_for_status()
 
-    return {
-        "success": True,
-        "statusCode": response.status_code,
-        "response": response.text
-    }
+        try:
+            response_data = response.json()
+        except ValueError:
+            response_data = response.text
+
+        return {
+            "success": True,
+            "statusCode": response.status_code,
+            "response": response_data,
+            "payload": payload
+        }
+
+    except requests.RequestException as error:
+        return {
+            "success": False,
+            "message": "Erro ao chamar webhook do n8n.",
+            "error": str(error),
+            "payload": payload
+        }

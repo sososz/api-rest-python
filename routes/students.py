@@ -10,7 +10,8 @@ students = [
         "phonenumber": "21988300434",
         "datestart": "2026-08-14 16:56:46",
         "waspaid": True,
-        "monthlyfee": 300
+        "monthlyfee": 300,
+        "dueDate": 10
     },
     {
         "id": 2,
@@ -18,15 +19,17 @@ students = [
         "phonenumber": "21988300344",
         "datestart": "2026-08-14 16:56:46",
         "waspaid": True,
-        "monthlyfee": 200
+        "monthlyfee": 200,
+        "dueDate": None
     },
     {
         "id": 3,
-        "name": "Giselle",
-        "phonenumber": "21988300934",
+        "name": "Paulo",
+        "phonenumber": "21973773451",
         "datestart": "2026-08-14 16:56:46",
         "waspaid": True,
-        "monthlyfee": 300
+        "monthlyfee": 300,
+        "dueDate": 25
     },
     {
         "id": 4,
@@ -34,8 +37,18 @@ students = [
         "phonenumber": "21988309344",
         "datestart": "2026-08-14 16:56:46",
         "waspaid": False,
-        "monthlyfee": 400
-    }
+        "monthlyfee": 400,
+        "dueDate": 20
+    },
+    {
+        "id": 5,
+        "name": "Lívia",
+        "phonenumber": "21971635318",
+        "datestart": "2026-08-14 16:56:46",
+        "waspaid": True,
+        "monthlyfee": 300,
+        "dueDate": 10
+    },
 ]
 
 @students_bp.route("/students", methods=["GET"])
@@ -67,7 +80,8 @@ def save_students():
         "phonenumber": data["phonenumber"],
         "datestart": data["datestart"],
         "waspaid": data["waspaid"],
-        "monthlyfee": data["monthlyfee"]
+        "monthlyfee": data["monthlyfee"],
+        "dueDate": data["dueDate"],
     }
 
     students.append(new_student)
@@ -91,6 +105,7 @@ def update_student(id):
             student["datestart"] = data["datestart"]
             student["waspaid"] = data["waspaid"]
             student["monthlyfee"] = data["monthlyfee"]
+            student["dueDate"] = data["dueDate"]
             return student
 
     return {"error": "Aluno não encontrado"}, 404

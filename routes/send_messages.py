@@ -4,6 +4,7 @@ from validations.send_messages_validator import validate_sent_messages
 from integrations.n8n_client import send_whatsapp_message
 from routes.students import students
 from routes.templates import templates
+from utils.template_parser import parse_template_message
 
 send_messages_bp = Blueprint("send_messages", __name__)
 
@@ -66,18 +67,21 @@ def send_message_to_students():
 
         created_at = datetime.now().strftime("%Y-%m-%d %H:%M:%S")
 
+        telephone = "55" + student["phonenumber"]
+        message = parse_template_message(template["message"], student)
+
+        n8n_response = send_whatsapp_message(telephone, message)
+
+        status = "sent" if n8n_response["success"] else "error"
+
         send_message = {
             "id": len(send_messages) + 1,
             "studentId": student["id"],
             "templateId": template["id"],
-            "dateCreated": created_at
+            "dateCreated": created_at,
+            "status": status,
+            "n8nResponse": n8n_response
         }
-
-        
-        telephone = "55" + student["phonenumber"],
-        message = template["message"]
-
-        send_whatsapp_message(telephone, message)
 
         send_messages.append(send_message)
         created_messages.append(send_message)
