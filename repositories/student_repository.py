@@ -45,7 +45,6 @@ def list_students():
 
     return [normalize_student(student) for student in students]
 
-
 def get_student_by_id(student_id):
     connection = get_connection()
     cursor = connection.cursor(dictionary=True)
@@ -74,7 +73,7 @@ def create_student(data):
     connection = get_connection()
     cursor = connection.cursor(dictionary=True)
 
-    cursor.execute("""
+    cursor.execute("""ggrrgr
         INSERT INTO base_student (
             name,
             phonenumber,
