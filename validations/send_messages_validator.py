@@ -1,4 +1,4 @@
-def validate_sent_messages(data):
+def validate_send_messages(data):
 
     errors = []
 

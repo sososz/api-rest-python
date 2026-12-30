@@ -1,68 +1,32 @@
 from flask import Blueprint, request, jsonify
 from validations.students_validator import validate_student
+from validations.update_validator import validate_update
+from repositories.student_repository import (
+    get_all_students,
+    get_student_by_id,
+    create_student,
+    update_student,
+    delete_student
+)
 
 students_bp = Blueprint("students", __name__)
 
-students = [
-    {
-        "id": 1,
-        "name": "Maria",
-        "phonenumber": "21988300434",
-        "datestart": "2026-08-14 16:56:46",
-        "waspaid": True,
-        "monthlyfee": 300,
-        "dueDate": 10
-    },
-    {
-        "id": 2,
-        "name": "João",
-        "phonenumber": "21988300344",
-        "datestart": "2026-08-14 16:56:46",
-        "waspaid": True,
-        "monthlyfee": 200,
-        "dueDate": None
-    },
-    {
-        "id": 3,
-        "name": "Paulo",
-        "phonenumber": "21973773451",
-        "datestart": "2026-08-14 16:56:46",
-        "waspaid": True,
-        "monthlyfee": 300,
-        "dueDate": 25
-    },
-    {
-        "id": 4,
-        "name": "Marcos",
-        "phonenumber": "21988309344",
-        "datestart": "2026-08-14 16:56:46",
-        "waspaid": False,
-        "monthlyfee": 400,
-        "dueDate": 20
-    },
-    {
-        "id": 5,
-        "name": "Lívia",
-        "phonenumber": "21971635318",
-        "datestart": "2026-08-14 16:56:46",
-        "waspaid": True,
-        "monthlyfee": 300,
-        "dueDate": 10
-    },
-]
 
 @students_bp.route("/students", methods=["GET"])
 def list_students():
+    students = get_all_students()
+
     return jsonify({"students": students})
 
 
 @students_bp.route("/students/<int:id>", methods=["GET"])
 def return_student(id):
-    for student in students:
-        if student["id"] == id:
-            return student
+    student = get_student_by_id(id)
 
-    return {"error": "Aluno não encontrado."}, 404
+    if not student: 
+        return {"error": "Aluno não encontrado."}, 404
+
+    return jsonify(student)
 
 
 @students_bp.route("/students", methods=["POST"])
@@ -70,52 +34,44 @@ def save_students():
     data = request.get_json()
 
     error = validate_student(data)
-
+     
     if error: 
         return error
-    
-    new_student = {
-        "id": len(students) + 1,
-        "name": data["name"],
-        "phonenumber": data["phonenumber"],
-        "datestart": data["datestart"],
-        "waspaid": data["waspaid"],
-        "monthlyfee": data["monthlyfee"],
-        "dueDate": data["dueDate"],
-    }
 
-    students.append(new_student)
+    student = create_student(data)
 
-    return new_student, 201
+    return jsonify(student), 201
 
 
 @students_bp.route("/students/<int:id>", methods=["PUT"])
-def update_student(id):
+def change_student(id):
     data = request.get_json()
 
     error = validate_student(data)
+
+    update_error = validate_update(id)
     
     if error: 
         return error
 
-    for student in students:
-        if student["id"] == id:
-            student["name"] = data["name"]
-            student["phonenumber"] = data["phonenumber"]
-            student["datestart"] = data["datestart"]
-            student["waspaid"] = data["waspaid"]
-            student["monthlyfee"] = data["monthlyfee"]
-            student["dueDate"] = data["dueDate"]
-            return student
+    if update_error:
+        return update_error
 
-    return {"error": "Aluno não encontrado"}, 404
+    student = update_student(id, data)
+
+    if not student:
+        return {"error": "Aluno não encontrado."}, 404
+
+    return jsonify(student), 200
 
 
 @students_bp.route("/students/<int:id>", methods=["DELETE"])
 def exclude_student(id):
-    for student in students:
-        if student["id"] == id:
-            students.remove(student)
-            return {"message": "Aluno excluído com sucesso."}
+    deleted = delete_student(id)
 
-    return {"error": "Aluno não encontrado"}, 404
+    if not deleted:
+        return {"error": "Aluno não encontrado."}, 404
+
+    return {
+        "message": "Aluno excluído com sucesso."
+    }

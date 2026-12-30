@@ -10,14 +10,14 @@ def validate_templates(data):
     else:
         data["name"] = str(data["name"]).strip()
         
-    if "message" not in data or str(data["message"]).strip() == "":
-        errors.append({"error": "É necessário fornecer uma mensagem."})
+    if "text" not in data or str(data["text"]).strip() == "":
+        errors.append({"error": "É necessário fornecer um texto para o template."})
     else:
-        data["message"] = str(data["message"]).strip()
+        data["text"] = str(data["text"]).strip()
 
-        if len(data["message"]) < 20:
+        if len(data["text"]) < 20:
             errors.append({
-                "error": "A mensagem precisa ter no mínimo 20 caracteres."
+                "error": "O texto do template precisa ter no mínimo 20 caracteres."
             })
 
     if errors:

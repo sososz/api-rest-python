@@ -17,12 +17,13 @@ def normalize_student(student):
         "name": student["name"],
         "phonenumber": student["phonenumber"],
         "datestart": str(student["datestart"]) if student["datestart"] else None,
-        "waspaid": waspaid,
-        "monthlyfee": float(student["monthlyfee"]) if student["monthlyfee"] is not None else None
+        "datedue": student["datedue"],
+        "monthlyfee": float(student["monthlyfee"]) if student["monthlyfee"] is not None else None,
+        "waspaid": waspaid
     }
 
 
-def list_students():
+def get_all_students():
     connection = get_connection()
     cursor = connection.cursor(dictionary=True)
 
@@ -32,8 +33,9 @@ def list_students():
             name,
             phonenumber,
             datestart,
-            waspaid,
-            monthlyfee
+            datedue,
+            monthlyfee,
+            waspaid
         FROM base_student
         ORDER BY id DESC
     """)
@@ -55,6 +57,7 @@ def get_student_by_id(student_id):
             name,
             phonenumber,
             datestart,
+            datedue,
             waspaid,
             monthlyfee
         FROM base_student
@@ -73,21 +76,23 @@ def create_student(data):
     connection = get_connection()
     cursor = connection.cursor(dictionary=True)
 
-    cursor.execute("""ggrrgr
+    cursor.execute("""
         INSERT INTO base_student (
             name,
             phonenumber,
             datestart,
-            waspaid,
-            monthlyfee
+            datedue,
+            monthlyfee,
+            waspaid
         )
-        VALUES (%s, %s, %s, %s, %s)
+        VALUES (%s, %s, %s, %s, %s, %s)
     """, (
         data["name"],
         data["phonenumber"],
         data.get("datestart"),
+        data.get("datedue"),
+        data.get("monthlyfee"),
         1 if data["waspaid"] else 0,
-        data.get("monthlyfee")
     ))
 
     connection.commit()
@@ -110,15 +115,17 @@ def update_student(student_id, data):
             name = %s,
             phonenumber = %s,
             datestart = %s,
-            waspaid = %s,
-            monthlyfee = %s
+            datedue = %s,
+            monthlyfee = %s,
+            waspaid = %s
         WHERE id = %s
     """, (
         data["name"],
         data["phonenumber"],
         data.get("datestart"),
-        1 if data["waspaid"] else 0,
+        data.get("datedue"),
         data.get("monthlyfee"),
+        1 if data["waspaid"] else 0,
         student_id
     ))
 
@@ -128,9 +135,6 @@ def update_student(student_id, data):
 
     cursor.close()
     connection.close()
-
-    if affected_rows == 0:
-        return None
 
     return get_student_by_id(student_id)
 
@@ -142,7 +146,7 @@ def delete_student(student_id):
     cursor.execute("""
         DELETE FROM base_student
         WHERE id = %s
-    """, (student_id,))
+    """, (student_id))
 
     connection.commit()
 

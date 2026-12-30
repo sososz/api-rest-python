@@ -1,16 +1,11 @@
 from database.connection import get_connection
 
 
-def normalize_message(message):
+def normalize_sentmessage(message):
     if not message:
         return None
 
-     wasasucced = message.get("wasasucced")
-
-    if isinstance(wasasucced, (bytes, bytearray)):
-        wasasucced = wasasucced != b"\x00"
-    else:
-        wasasucced = bool(wasasucced) wasasucced = message.get("wasasucced")
+    wasasucced = message.get("wasasucced")
 
     if isinstance(wasasucced, (bytes, bytearray)):
         wasasucced = wasasucced != b"\x00"
@@ -21,80 +16,27 @@ def normalize_message(message):
         "id": message["id"],
         "studentid": message["studentid"],
         "templatemessageid": message["templatemessageid"],
-        "name": message["name"],
-        "text": message["text"]
+        "datecreated": message["datecreated"],
+        "wasasucced": wasasucced
     }
 
-
-def list_templates():
+def create_sentmessage(message):
     connection = get_connection()
     cursor = connection.cursor(dictionary=True)
 
     cursor.execute("""
-        SELECT 
-            id,
-            name,
-            text
-        FROM base_messagetemplate
-        ORDER BY id DESC
-    """)
-
-    templates = cursor.fetchall()
-
-    cursor.close()
-    connection.close()
-
-    return [normalize_template(template) for template in templates]
-
-
-def get_template_by_id(template_id):
-    connection = get_connection()
-    cursor = connection.cursor(dictionary=True)
-
-    cursor.execute("""
-        SELECT 
-            id,
-            name,
-            text
-        FROM base_messagetemplate
-        WHERE id = %s
-    """, (template_id,))
-
-    template = cursor.fetchone()
-
-    cursor.close()
-    connection.close()
-
-    return normalize_template(template)("""
-            id,
-            name,
-            text
-        FROM base_messagetemplate
-        WHERE id = %s
-    """, (template_id,))
-
-    template = cursor.fetchone()
-
-    cursor.close()
-    connection.close()
-
-    return normalize_template(template)
-
-
-
-def create_template(data):
-    connection = get_connection()
-    cursor = connection.cursor(dictionary=True)
-
-    cursor.execute("""
-        INSERT INTO base_messagetemplate (
-            name,
-            text
+        INSERT INTO base_sendmessage (
+            studentid,
+            templatemessageid,
+            wasasucced,
+            datecreated
         )
-        VALUES (%s, %s)
+        VALUES (%s, %s, %s, %s)
     """, (
-        data["name"],
-        data["text"]
+        message["studentid"],
+        message["templatemessageid"],
+        1 if message["wasasucced"] else 0,
+        message.get("datecreated")
     ))
 
     connection.commit()
@@ -104,194 +46,49 @@ def create_template(data):
     cursor.close()
     connection.close()
 
-    return get_template_by_id(new_id)
-
-
-def update_template(template_id, data):
-    connection = get_connection()
-    cursor = connection.cursor(dictionary=True)
-
-    cursor.execute("""
-        UPDATE base_messagetemplate
-        SET
-            name = %s,
-            text = %s
-        WHERE id = %s
-    """, (
-        data["name"],
-        data["text"],
-        template_id
-    ))
-
-    connection.commit()
-
     affected_rows = cursor.rowcount
 
-    cursor.close()
-    connection.close()
+    return get_sentmessage_by_id(new_id)
 
-    if affected_rows == 0:
-        return None
-
-    return get_template_by_id(template_id)
-
-
-def delete_template(template_id):
-    connection = get_connection()
-    cursor = connection.cursor(dictionary=True)
-
-    cursor.execute("""
-        DELETE FROM base_messagetemplate
-        WHERE id = %s
-    """, (template_id,))
-
-    connection.commit()
-
-    affected_rows = cursor.rowcount
-
-    cursor.close()
-    connection.close()
-
-    return affected_rows > 0
-from database.connection import get_connection
-
-
-def normalize_template(template):
-    if not template:
-        return None
-
-    return {
-        "id": template["id"],
-        "name": template["name"],
-        "text": template["text"]
-    }
-
-
-def list_templates():
+def get_sentmessage_by_id(message_id):
     connection = get_connection()
     cursor = connection.cursor(dictionary=True)
 
     cursor.execute("""
         SELECT 
             id,
-            name,
-            text
-        FROM base_messagetemplate
+            studentid,
+            templatemessageid,
+            datecreated,
+            wasasucced
+        FROM base_sendmessage
+        WHERE id = %s
+    """, (message_id,))
+
+    message = cursor.fetchone()
+    cursor.close()
+    connection.close()
+
+    return normalize_sentmessage(message)
+
+def get_all_sentmessages():
+    connection = get_connection()
+    cursor = connection.cursor(dictionary=True)
+
+    cursor.execute("""
+        SELECT 
+            id,
+            studentid,
+            templatemessageid,
+            datecreated,
+            wasasucced
+        FROM base_sendmessage
         ORDER BY id DESC
     """)
 
-    templates = cursor.fetchall()
+    messages = cursor.fetchall()
 
     cursor.close()
     connection.close()
 
-    return [normalize_template(template) for template in templates]
-
-
-def get_template_by_id(template_id):
-    connection = get_connection()
-    cursor = connection.cursor(dictionary=True)
-
-    cursor.execute("""
-        SELECT 
-            id,
-            name,
-            text
-        FROM base_messagetemplate
-        WHERE id = %s
-    """, (template_id,))
-
-    template = cursor.fetchone()
-
-    cursor.close()
-    connection.close()
-
-    return normalize_template(template)("""
-            id,
-            name,
-            text
-        FROM base_messagetemplate
-        WHERE id = %s
-    """, (template_id,))
-
-    template = cursor.fetchone()
-
-    cursor.close()
-    connection.close()
-
-    return normalize_template(template)
-
-
-
-def create_template(data):
-    connection = get_connection()
-    cursor = connection.cursor(dictionary=True)
-
-    cursor.execute("""
-        INSERT INTO base_messagetemplate (
-            name,
-            text
-        )
-        VALUES (%s, %s)
-    """, (
-        data["name"],
-        data["text"]
-    ))
-
-    connection.commit()
-
-    new_id = cursor.lastrowid
-
-    cursor.close()
-    connection.close()
-
-    return get_template_by_id(new_id)
-
-
-def update_template(template_id, data):
-    connection = get_connection()
-    cursor = connection.cursor(dictionary=True)
-
-    cursor.execute("""
-        UPDATE base_messagetemplate
-        SET
-            name = %s,
-            text = %s
-        WHERE id = %s
-    """, (
-        data["name"],
-        data["text"],
-        template_id
-    ))
-
-    connection.commit()
-
-    affected_rows = cursor.rowcount
-
-    cursor.close()
-    connection.close()
-
-    if affected_rows == 0:
-        return None
-
-    return get_template_by_id(template_id)
-
-
-def delete_template(template_id):
-    connection = get_connection()
-    cursor = connection.cursor(dictionary=True)
-
-    cursor.execute("""
-        DELETE FROM base_messagetemplate
-        WHERE id = %s
-    """, (template_id,))
-
-    connection.commit()
-
-    affected_rows = cursor.rowcount
-
-    cursor.close()
-    connection.close()
-
-    return affected_rows > 0
-v
+    return [normalize_sentmessage(message) for message in messages]

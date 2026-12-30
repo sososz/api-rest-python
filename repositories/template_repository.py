@@ -12,7 +12,7 @@ def normalize_template(template):
     }
 
 
-def list_templates():
+def get_all_templates():
     connection = get_connection()
     cursor = connection.cursor(dictionary=True)
 
@@ -51,21 +51,7 @@ def get_template_by_id(template_id):
     cursor.close()
     connection.close()
 
-    return normalize_template(template)("""
-            id,
-            name,
-            text
-        FROM base_messagetemplate
-        WHERE id = %s
-    """, (template_id,))
-
-    template = cursor.fetchone()
-
-    cursor.close()
-    connection.close()
-
     return normalize_template(template)
-
 
 
 def create_template(data):
@@ -93,7 +79,7 @@ def create_template(data):
     return get_template_by_id(new_id)
 
 
-def update_template(template_id, data):
+def edit_template(template_id, data):
     connection = get_connection()
     cursor = connection.cursor(dictionary=True)
 
@@ -115,9 +101,6 @@ def update_template(template_id, data):
 
     cursor.close()
     connection.close()
-
-    if affected_rows == 0:
-        return None
 
     return get_template_by_id(template_id)
 

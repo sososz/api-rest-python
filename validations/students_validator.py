@@ -22,9 +22,12 @@ def validate_student(data):
 
         if data["phonenumber"] == "":
             errors.append({"error": "É necessário preencher o campo telefone."})
+
+        if len(data["phonenumber"]) < 10:
+            errors.append({"error": "É necessário preencher o campo telefone completo. Exemplo: (21) 91234-5678 ou (21) 1234-5678"})
        
 
-    if "datestart" not in data:
+    if "datestart" not in data or data["datestart"] is None:
         errors.append({"error": "É necessário preencher o campo data de início."})
 
     else:
@@ -33,7 +36,10 @@ def validate_student(data):
         if data["datestart"] == "":
             errors.append({"error": "É necessário preencher o campo data de início."})
 
-    if "monthlyfee" not in data or data["monthlyfee"] is None:
+    if "datedue" not in data or data["datedue"] is None or data["datedue"] == 0:
+        errors.append({"error": "É necessário preencher o campo data de vencimento."})
+
+    if "monthlyfee" not in data or data["monthlyfee"] is None or data["monthlyfee"] == 0:
         errors.append({"error": "É necessário preencher o campo mensalidade."})
 
     if errors:
