@@ -24,6 +24,7 @@ Thumbs.db
 
 # Postman local
 .postman/
+.postman
 
 # Variáveis sensíveis
 *.postman_environment.json
